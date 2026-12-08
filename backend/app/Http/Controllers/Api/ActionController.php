@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Action;
+use App\Support\OkrStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ActionController extends Controller
 {
@@ -32,6 +34,9 @@ class ActionController extends Controller
         $validated = $request->validate([
             'objective_id' => 'required|integer|exists:objectives,id',
             'name' => 'required|string|max:255',
+            'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
+            'start_date' => 'nullable|date',
+            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
@@ -51,6 +56,9 @@ class ActionController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
+            'start_date' => 'nullable|date',
+            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
@@ -104,6 +112,9 @@ class ActionController extends Controller
         return [
             'id' => $action->id,
             'name' => $action->name,
+            'status' => $action->status,
+            'start_date' => $action->start_date?->format('Y-m-d'),
+            'end_date' => $action->end_date?->format('Y-m-d'),
             'completed' => (bool) $action->completed,
             'progress' => $action->progress(),
             'users' => $action->users,

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Initiative;
+use App\Support\OkrStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class InitiativeController extends Controller
 {
@@ -31,6 +33,9 @@ class InitiativeController extends Controller
         $validated = $request->validate([
             'action_id' => 'required|integer|exists:actions,id',
             'name' => 'required|string|max:255',
+            'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
+            'start_date' => 'nullable|date',
+            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
@@ -50,6 +55,9 @@ class InitiativeController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
+            'start_date' => 'nullable|date',
+            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
             'completed' => 'sometimes|boolean',
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',

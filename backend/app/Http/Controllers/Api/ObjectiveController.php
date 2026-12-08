@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Action;
 use App\Models\Objective;
+use App\Support\OkrStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ObjectiveController extends Controller
 {
@@ -32,6 +34,9 @@ class ObjectiveController extends Controller
         $validated = $request->validate([
             'axis_id' => 'required|integer|exists:axes,id',
             'name' => 'required|string|max:255',
+            'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
+            'start_date' => 'nullable|date',
+            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
         ]);
 
         $this->assertCompanyAccess($request, $this->companyOfAxis($validated['axis_id']));
@@ -46,7 +51,12 @@ class ObjectiveController extends Controller
         $this->assertCanEditOkr($request);
         $this->assertCompanyAccess($request, $this->companyOfObjective($objective->id));
 
-        $validated = $request->validate(['name' => 'required|string|max:255']);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
+            'start_date' => 'nullable|date',
+            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+        ]);
         $objective->update($validated);
 
         return response()->json(['status' => 'ok', 'data' => ['objective' => $objective->fresh()]]);

@@ -110,6 +110,9 @@ trait EnforcesCompanyAccess
         return [
             'id' => $action->id,
             'name' => $action->name,
+            'status' => $action->status,
+            'start_date' => $action->start_date?->format('Y-m-d'),
+            'end_date' => $action->end_date?->format('Y-m-d'),
             'completed' => (bool) $action->completed,
             'progress' => $action->progress(),
             'users' => $action->users->map(fn (User $u) => $this->serializeUser($u)),
@@ -123,6 +126,9 @@ trait EnforcesCompanyAccess
         return [
             'id' => $initiative->id,
             'name' => $initiative->name,
+            'status' => $initiative->status,
+            'start_date' => $initiative->start_date?->format('Y-m-d'),
+            'end_date' => $initiative->end_date?->format('Y-m-d'),
             'completed' => $initiative->completed,
             'users' => $initiative->users->map(fn (User $u) => $this->serializeUser($u)),
             'attachments' => $initiative->attachments->map(fn (Attachment $a) => $this->attachmentData($a))->values(),

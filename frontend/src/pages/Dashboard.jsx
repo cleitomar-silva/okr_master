@@ -9,6 +9,8 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import FollowUpModal from '../components/FollowUpModal'
 import TransferYearPopover from '../components/TransferYearPopover'
 import ExportModal from '../components/ExportModal'
+import StatusBadge from '../components/StatusBadge'
+import PeriodLabel from '../components/PeriodLabel'
 import { useToast } from '../components/Toast'
 
 function SelectFilter({ value, onChange, options, placeholder }) {
@@ -35,7 +37,6 @@ function SelectFilter({ value, onChange, options, placeholder }) {
 
 const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, onDelete, onFollowUp, onToggleInitiative, onToggleAction, togglingId }) {
   const [initiativesOpen, setInitiativesOpen] = useState(false)
-  const done = action.progress === 100
   const hasInitiatives = action.initiatives?.length > 0
 
   return (
@@ -44,10 +45,8 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
         <td className="p-4">
           <div className="flex flex-col">
             <span className="font-medium text-on-surface">{action.name}</span>
-            <span className="text-sm text-on-surface-variant mt-1 flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${done ? 'bg-green-500' : 'bg-blue-500'}`} />
-              {done ? 'Concluído' : 'Em andamento'}
-            </span>
+            <StatusBadge status={action.status} className="mt-1.5 w-fit" />
+            <PeriodLabel startDate={action.start_date} endDate={action.end_date} className="mt-1" />
             {action.attachments?.length > 0 && (
               <AttachmentPopover attachments={action.attachments} className="mt-1.5 w-fit" />
             )}
@@ -103,7 +102,7 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
             </button>
             {canEdit && (
               <button
-                onClick={() => onForm('acao', null, { id: action.id, name: action.name, users: action.users, attachments: action.attachments })}
+                onClick={() => onForm('acao', null, { id: action.id, name: action.name, status: action.status, start_date: action.start_date, end_date: action.end_date, users: action.users, attachments: action.attachments })}
                 className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
                 title="Editar Key Result"
               >
@@ -177,6 +176,10 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
                       {initiative.name}
                     </span>
                   </button>
+                  <div className="flex flex-col items-end gap-0.5 shrink-0">
+                    <StatusBadge status={initiative.status} />
+                    <PeriodLabel startDate={initiative.start_date} endDate={initiative.end_date} />
+                  </div>
                   <AttachmentPopover attachments={initiative.attachments} />
                   <UsersBadge users={initiative.users} />
                   <button
@@ -188,7 +191,7 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
                   </button>
                   {canEdit && (
                     <button
-                      onClick={() => onForm('iniciativa', null, { id: initiative.id, name: initiative.name, users: initiative.users, attachments: initiative.attachments })}
+                      onClick={() => onForm('iniciativa', null, { id: initiative.id, name: initiative.name, status: initiative.status, start_date: initiative.start_date, end_date: initiative.end_date, users: initiative.users, attachments: initiative.attachments })}
                       className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
                       title="Editar Iniciativa"
                     >
@@ -229,7 +232,9 @@ const ObjectiveBlock = memo(function ObjectiveBlock({ objective, objIndex, canEd
               OBJ-{String(objIndex + 1).padStart(2, '0')}
             </span>
             <h3 className="font-title-md text-title-md text-on-surface">{objective.name}</h3>
+            <StatusBadge status={objective.status} />
           </div>
+          <PeriodLabel startDate={objective.start_date} endDate={objective.end_date} />
         </div>
         <div className="w-full md:w-48 text-right">
           <div className="flex justify-end gap-2 mb-2">
@@ -242,7 +247,7 @@ const ObjectiveBlock = memo(function ObjectiveBlock({ objective, objIndex, canEd
             </button>
             {canEdit && (
               <button
-                onClick={() => onForm('objetivo', null, { id: objective.id, name: objective.name })}
+                onClick={() => onForm('objetivo', null, { id: objective.id, name: objective.name, status: objective.status, start_date: objective.start_date, end_date: objective.end_date })}
                 className="p-1.5 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
                 title="Editar Objetivo"
               >

@@ -4,6 +4,7 @@ import Modal from './Modal'
 import ConfirmDialog from './ConfirmDialog'
 import { useToast } from './Toast'
 import { downloadAttachment, formatSize, openAttachmentInTab } from './AttachmentPopover'
+import { DEFAULT_STATUS, STATUSES } from '../constants/status'
 
 const CONFIGS = {
   eixo: {
@@ -21,6 +22,8 @@ const CONFIGS = {
     parentField: 'axis_id',
     api: '/objectives',
     icon: 'flag',
+    hasStatus: true,
+    hasPeriod: true,
   },
   acao: {
     title: 'Key Result',
@@ -30,6 +33,8 @@ const CONFIGS = {
     api: '/actions',
     icon: 'task_alt',
     responseKey: 'action',
+    hasStatus: true,
+    hasPeriod: true,
   },
   iniciativa: {
     title: 'Iniciativa',
@@ -39,6 +44,8 @@ const CONFIGS = {
     api: '/initiatives',
     icon: 'check_circle',
     responseKey: 'initiative',
+    hasStatus: true,
+    hasPeriod: true,
   },
 }
 
@@ -55,6 +62,10 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
   const cfg = CONFIGS[type]
   const canAttach = type === 'acao' || type === 'iniciativa'
   const [name, setName] = useState(item?.name || '')
+  const [status, setStatus] = useState(item?.status || DEFAULT_STATUS)
+  const [startDate, setStartDate] = useState(item?.start_date || '')
+  const [endDate, setEndDate] = useState(item?.end_date || '')
+  const [periodError, setPeriodError] = useState('')
   const [users, setUsers] = useState([])
   const [available, setAvailable] = useState([])
   const [loading, setLoading] = useState(false)
@@ -69,6 +80,10 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
   useEffect(() => {
     if (!open) return
     setName(item?.name || '')
+    setStatus(item?.status || DEFAULT_STATUS)
+    setStartDate(item?.start_date || '')
+    setEndDate(item?.end_date || '')
+    setPeriodError('')
     setUsers(item?.users?.map((u) => u.id) || [])
     setAttachments(item?.attachments || [])
     setPendingFiles([])
@@ -164,9 +179,19 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
       setUserError('Selecione ao menos um responsável.')
       return
     }
+    if (cfg.hasPeriod && startDate && endDate && endDate < startDate) {
+      setPeriodError('A data final não pode ser anterior à data inicial.')
+      return
+    }
     setUserError('')
+    setPeriodError('')
     setLoading(true)
     const payload = { name: name.trim() }
+    if (cfg.hasStatus) payload.status = status
+    if (cfg.hasPeriod) {
+      payload.start_date = startDate || null
+      payload.end_date = endDate || null
+    }
     if (parentId) payload[cfg.parentField] = parentId
     if (type === 'eixo') payload.year = year
     if (cfg.fields.includes('users')) payload.user_ids = users
@@ -201,6 +226,50 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
             required
           />
         </label>
+
+        {cfg.hasStatus && (
+          <label className="flex flex-col gap-1.5">
+            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Status</span>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d] cursor-pointer"
+            >
+              {STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {cfg.hasPeriod && (
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Período</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs text-on-surface-variant">Data inicial</span>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs text-on-surface-variant">Data final</span>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
+                />
+              </label>
+            </div>
+            {periodError && <p className="text-error text-xs">{periodError}</p>}
+          </div>
+        )}
 
         {cfg.fields.includes('users') && (
           <div>
