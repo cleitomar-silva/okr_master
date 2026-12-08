@@ -37,6 +37,8 @@ class ActionController extends Controller
             'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
             'start_date' => 'nullable|date',
             'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+            'planned_value' => 'nullable|numeric|min:0',
+            'realized_value' => 'nullable|numeric|min:0',
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
@@ -59,6 +61,8 @@ class ActionController extends Controller
             'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
             'start_date' => 'nullable|date',
             'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+            'planned_value' => 'nullable|numeric|min:0',
+            'realized_value' => 'nullable|numeric|min:0',
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
@@ -115,6 +119,8 @@ class ActionController extends Controller
             'status' => $action->status,
             'start_date' => $action->start_date?->format('Y-m-d'),
             'end_date' => $action->end_date?->format('Y-m-d'),
+            'planned_value' => $action->planned_value,
+            'realized_value' => $action->realized_value,
             'completed' => (bool) $action->completed,
             'progress' => $action->progress(),
             'users' => $action->users,

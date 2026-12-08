@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['axis_id', 'name', 'status', 'start_date', 'end_date'])]
+#[Fillable(['axis_id', 'name', 'status', 'start_date', 'end_date', 'planned_value', 'realized_value'])]
 class Objective extends Model
 {
     use Auditable, SoftDeletes;
@@ -19,6 +19,8 @@ class Objective extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'planned_value' => 'decimal:2',
+            'realized_value' => 'decimal:2',
         ];
     }
 

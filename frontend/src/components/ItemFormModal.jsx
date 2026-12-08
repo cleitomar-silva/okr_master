@@ -57,6 +57,25 @@ const isAcceptedFile = (file) => {
   return ACCEPTED_EXTENSIONS.includes(ext)
 }
 
+const maskBRL = (value) => {
+  const digits = String(value ?? '').replace(/\D/g, '')
+  if (digits === '') return ''
+  return (Number(digits) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
+const moneyToNumber = (masked) => {
+  const digits = String(masked ?? '').replace(/\D/g, '')
+  if (digits === '') return null
+  return Number(digits) / 100
+}
+
+const numberToMasked = (value) => {
+  if (value === null || value === undefined || value === '') return ''
+  const n = Number(value)
+  if (!Number.isFinite(n)) return ''
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
 export default function ItemFormModal({ type, open, companyId, parentId, item, onClose, onSaved, isAdmin = false, year }) {
   const { toast } = useToast()
   const cfg = CONFIGS[type]
@@ -65,6 +84,8 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
   const [status, setStatus] = useState(item?.status || DEFAULT_STATUS)
   const [startDate, setStartDate] = useState(item?.start_date || '')
   const [endDate, setEndDate] = useState(item?.end_date || '')
+  const [plannedValue, setPlannedValue] = useState(numberToMasked(item?.planned_value))
+  const [realizedValue, setRealizedValue] = useState(numberToMasked(item?.realized_value))
   const [periodError, setPeriodError] = useState('')
   const [users, setUsers] = useState([])
   const [available, setAvailable] = useState([])
@@ -83,6 +104,8 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
     setStatus(item?.status || DEFAULT_STATUS)
     setStartDate(item?.start_date || '')
     setEndDate(item?.end_date || '')
+    setPlannedValue(numberToMasked(item?.planned_value))
+    setRealizedValue(numberToMasked(item?.realized_value))
     setPeriodError('')
     setUsers(item?.users?.map((u) => u.id) || [])
     setAttachments(item?.attachments || [])
@@ -191,6 +214,8 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
     if (cfg.hasPeriod) {
       payload.start_date = startDate || null
       payload.end_date = endDate || null
+      payload.planned_value = moneyToNumber(plannedValue)
+      payload.realized_value = moneyToNumber(realizedValue)
     }
     if (parentId) payload[cfg.parentField] = parentId
     if (type === 'eixo') payload.year = year
@@ -245,29 +270,73 @@ export default function ItemFormModal({ type, open, companyId, parentId, item, o
         )}
 
         {cfg.hasPeriod && (
-          <div className="flex flex-col gap-1.5">
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Período</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="flex flex-col gap-1">
-                <span className="text-xs text-on-surface-variant">Data inicial</span>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="text-xs text-on-surface-variant">Data final</span>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
-                />
-              </label>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Período</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-on-surface-variant">Data inicial</span>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-on-surface-variant">Data final</span>
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
+                  />
+                </label>
+              </div>
+              {periodError && <p className="text-error text-xs">{periodError}</p>}
             </div>
-            {periodError && <p className="text-error text-xs">{periodError}</p>}
+
+            <div className="flex flex-col gap-1.5">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Valores</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-on-surface-variant">Planejado</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={plannedValue}
+                    onChange={(e) => setPlannedValue(maskBRL(e.target.value))}
+                    placeholder="R$ 0,00"
+                    className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-on-surface-variant">Realizado</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={realizedValue}
+                    onChange={(e) => setRealizedValue(maskBRL(e.target.value))}
+                    placeholder="R$ 0,00"
+                    className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-[#0f639d]"
+                  />
+                </label>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs text-on-surface-variant">Saldo</span>
+                  <div className="rounded-lg border border-outline-variant bg-surface-container px-4 py-2.5 text-sm text-on-surface min-h-[42px] flex items-center">
+                    {(() => {
+                      const p = moneyToNumber(plannedValue)
+                      const r = moneyToNumber(realizedValue)
+                      if (p === null || r === null) return <span className="text-on-surface-variant">—</span>
+                      const diff = p - r
+                      const pct = p > 0 ? ((diff / p) * 100).toFixed(1) : '0.0'
+                      const sign = diff > 0 ? '+' : ''
+                      return <span className={diff < 0 ? 'text-error font-medium' : 'text-green-700 font-medium'}>{`${maskBRL(String(Math.round(Math.abs(diff) * 100))).replace('R$', diff < 0 ? '-R$' : 'R$')} (${sign}${pct}%)`}</span>
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 

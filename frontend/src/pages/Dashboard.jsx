@@ -13,6 +13,52 @@ import StatusBadge from '../components/StatusBadge'
 import PeriodLabel from '../components/PeriodLabel'
 import { useToast } from '../components/Toast'
 
+const fmtBRL = (v) => {
+  if (v === null || v === undefined || v === '') return null
+  const n = Number(v)
+  return Number.isFinite(n) ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : null
+}
+
+function BudgetLine({ planned, realized, className = '' }) {
+  const p = planned === null || planned === undefined || planned === '' ? null : Number(planned)
+  const r = realized === null || realized === undefined || realized === '' ? null : Number(realized)
+  if (p === null && r === null) return null
+  const hasBoth = Number.isFinite(p) && Number.isFinite(r)
+  const diff = hasBoth ? p - r : null
+  const pct = hasBoth && p > 0 ? ((diff / p) * 100).toFixed(1) : hasBoth ? '0.0' : null
+  const sep = <span className="w-px h-4 bg-outline-variant/70 shrink-0" aria-hidden="true" />
+  return (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${className}`}>
+      <span className="material-symbols-outlined text-[18px] text-[#0f639d]">account_balance_wallet</span>
+      <span className="text-on-surface-variant">
+        Planejado: <span className="text-on-surface font-semibold">{fmtBRL(p) ?? '—'}</span>
+      </span>
+      {sep}
+      <span className="text-on-surface-variant">
+        Realizado: <span className="text-[#0f639d] font-semibold">{fmtBRL(r) ?? '—'}</span>
+      </span>
+      {sep}
+      <span className="text-on-surface-variant flex items-center gap-2">
+        <span>
+          Saldo:{' '}
+          {hasBoth ? (
+            <span className={diff < 0 ? 'text-error font-semibold' : 'text-green-700 font-semibold'}>
+              {fmtBRL(diff)}
+            </span>
+          ) : (
+            <span className="text-on-surface">—</span>
+          )}
+        </span>
+        {hasBoth && (
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded border border-[#0f639d]/30 bg-[#0f639d]/5 text-[#0f639d] font-semibold text-[11px] leading-none">
+            {pct}%
+          </span>
+        )}
+      </span>
+    </div>
+  )
+}
+
 function SelectFilter({ value, onChange, options, placeholder }) {
   return (
     <div className="relative flex-1 min-w-[200px]">
@@ -47,6 +93,7 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
             <span className="font-medium text-on-surface">{action.name}</span>
             <StatusBadge status={action.status} className="mt-1.5 w-fit" />
             <PeriodLabel startDate={action.start_date} endDate={action.end_date} className="mt-1" />
+            <BudgetLine planned={action.planned_value} realized={action.realized_value} className="mt-1" />
             {action.attachments?.length > 0 && (
               <AttachmentPopover attachments={action.attachments} className="mt-1.5 w-fit" />
             )}
@@ -102,7 +149,7 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
             </button>
             {canEdit && (
               <button
-                onClick={() => onForm('acao', null, { id: action.id, name: action.name, status: action.status, start_date: action.start_date, end_date: action.end_date, users: action.users, attachments: action.attachments })}
+                onClick={() => onForm('acao', null, { id: action.id, name: action.name, status: action.status, start_date: action.start_date, end_date: action.end_date, planned_value: action.planned_value, realized_value: action.realized_value, users: action.users, attachments: action.attachments })}
                 className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
                 title="Editar Key Result"
               >
@@ -179,6 +226,7 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
                   <div className="flex flex-col items-end gap-0.5 shrink-0">
                     <StatusBadge status={initiative.status} />
                     <PeriodLabel startDate={initiative.start_date} endDate={initiative.end_date} />
+                    <BudgetLine planned={initiative.planned_value} realized={initiative.realized_value} className="justify-end" />
                   </div>
                   <AttachmentPopover attachments={initiative.attachments} />
                   <UsersBadge users={initiative.users} />
@@ -191,7 +239,7 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
                   </button>
                   {canEdit && (
                     <button
-                      onClick={() => onForm('iniciativa', null, { id: initiative.id, name: initiative.name, status: initiative.status, start_date: initiative.start_date, end_date: initiative.end_date, users: initiative.users, attachments: initiative.attachments })}
+                      onClick={() => onForm('iniciativa', null, { id: initiative.id, name: initiative.name, status: initiative.status, start_date: initiative.start_date, end_date: initiative.end_date, planned_value: initiative.planned_value, realized_value: initiative.realized_value, users: initiative.users, attachments: initiative.attachments })}
                       className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
                       title="Editar Iniciativa"
                     >
@@ -235,6 +283,7 @@ const ObjectiveBlock = memo(function ObjectiveBlock({ objective, objIndex, canEd
             <StatusBadge status={objective.status} />
           </div>
           <PeriodLabel startDate={objective.start_date} endDate={objective.end_date} />
+          <BudgetLine planned={objective.planned_value} realized={objective.realized_value} className="mt-1" />
         </div>
         <div className="w-full md:w-48 text-right">
           <div className="flex justify-end gap-2 mb-2">
@@ -247,7 +296,7 @@ const ObjectiveBlock = memo(function ObjectiveBlock({ objective, objIndex, canEd
             </button>
             {canEdit && (
               <button
-                onClick={() => onForm('objetivo', null, { id: objective.id, name: objective.name, status: objective.status, start_date: objective.start_date, end_date: objective.end_date })}
+                onClick={() => onForm('objetivo', null, { id: objective.id, name: objective.name, status: objective.status, start_date: objective.start_date, end_date: objective.end_date, planned_value: objective.planned_value, realized_value: objective.realized_value })}
                 className="p-1.5 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
                 title="Editar Objetivo"
               >

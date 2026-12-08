@@ -36,6 +36,8 @@ class InitiativeController extends Controller
             'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
             'start_date' => 'nullable|date',
             'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+            'planned_value' => 'nullable|numeric|min:0',
+            'realized_value' => 'nullable|numeric|min:0',
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',
         ]);
@@ -58,6 +60,8 @@ class InitiativeController extends Controller
             'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
             'start_date' => 'nullable|date',
             'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+            'planned_value' => 'nullable|numeric|min:0',
+            'realized_value' => 'nullable|numeric|min:0',
             'completed' => 'sometimes|boolean',
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'integer|exists:users,id',

@@ -59,6 +59,8 @@ class DashboardController extends Controller
                     'status' => $objective->status,
                     'start_date' => $objective->start_date?->format('Y-m-d'),
                     'end_date' => $objective->end_date?->format('Y-m-d'),
+                    'planned_value' => $objective->planned_value,
+                    'realized_value' => $objective->realized_value,
                     'actions' => [],
                 ];
 

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['action_id', 'name', 'status', 'start_date', 'end_date', 'completed'])]
+#[Fillable(['action_id', 'name', 'status', 'start_date', 'end_date', 'planned_value', 'realized_value', 'completed'])]
 class Initiative extends Model
 {
     use Auditable, SoftDeletes;
@@ -21,6 +21,8 @@ class Initiative extends Model
             'completed' => 'boolean',
             'start_date' => 'date',
             'end_date' => 'date',
+            'planned_value' => 'decimal:2',
+            'realized_value' => 'decimal:2',
         ];
     }
 

@@ -37,6 +37,8 @@ class ObjectiveController extends Controller
             'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
             'start_date' => 'nullable|date',
             'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+            'planned_value' => 'nullable|numeric|min:0',
+            'realized_value' => 'nullable|numeric|min:0',
         ]);
 
         $this->assertCompanyAccess($request, $this->companyOfAxis($validated['axis_id']));
@@ -56,6 +58,8 @@ class ObjectiveController extends Controller
             'status' => ['sometimes', 'string', Rule::in(OkrStatus::ALL)],
             'start_date' => 'nullable|date',
             'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), 'after_or_equal:start_date')],
+            'planned_value' => 'nullable|numeric|min:0',
+            'realized_value' => 'nullable|numeric|min:0',
         ]);
         $objective->update($validated);
 
