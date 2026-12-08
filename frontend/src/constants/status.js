@@ -22,8 +22,8 @@ export const STATUSES = [
   {
     value: 'cancelado',
     label: 'Cancelado',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
-    dot: 'bg-slate-400',
+    badge: 'bg-red-50 text-red-700 border-red-200',
+    dot: 'bg-red-500',
   },
   {
     value: 'concluido',
