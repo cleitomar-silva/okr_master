@@ -34,7 +34,7 @@ class DashboardController extends Controller
         $mine = $request->boolean('mine');
         $user = $request->user();
 
-        $axes = Axis::with('objectives.actions.initiatives:id,action_id,name,status,start_date,end_date,completed', 'objectives.actions.users:id,name', 'objectives.actions.initiatives.users:id,name', 'objectives.actions.attachments:id,attachable_type,attachable_id,name,mime_type,size', 'objectives.actions.initiatives.attachments:id,attachable_type,attachable_id,name,mime_type,size')
+        $axes = Axis::with('objectives.actions.initiatives:id,action_id,name,status,start_date,end_date,planned_value,realized_value,completed', 'objectives.actions.users:id,name', 'objectives.actions.initiatives.users:id,name', 'objectives.actions.attachments:id,attachable_type,attachable_id,name,mime_type,size', 'objectives.actions.initiatives.attachments:id,attachable_type,attachable_id,name,mime_type,size')
             ->where('company_id', $companyId)
             ->where('year', $year)
             ->when($request->filled('axis_id'), fn ($q) => $q->where('id', $request->integer('axis_id')))

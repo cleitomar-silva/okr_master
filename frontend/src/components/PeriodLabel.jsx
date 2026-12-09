@@ -16,8 +16,8 @@ export default function PeriodLabel({ startDate, endDate, className = '' }) {
   else text = `Período: até ${end}`
 
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs text-on-surface-variant ${className}`}>
-      <span className="material-symbols-outlined text-[14px]">calendar_month</span>
+    <span className={`inline-flex items-center gap-2 w-fit whitespace-nowrap text-xs text-[#535353] bg-[#eff4ff] border border-[#c7c4ff] rounded-lg px-2.5 py-1 ${className}`}>
+      <span className="material-symbols-outlined text-[16px] text-[#082f49]">calendar_month</span>
       {text}
     </span>
   )
