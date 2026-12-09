@@ -201,60 +201,64 @@ const ActionRow = memo(function ActionRow({ action, canEdit, isAdmin, onForm, on
               {action.initiatives?.map((initiative) => (
                 <li
                   key={initiative.id}
-                  className="flex items-center gap-3 group"
+                  className="flex items-start gap-3 group"
                 >
                   <button
                     onClick={() => onToggleInitiative(initiative)}
                     disabled={togglingId === initiative.id}
-                    className="flex items-center gap-2 text-left flex-1 py-1 hover:bg-surface-container-low rounded-lg px-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex items-start gap-2 text-left flex-1 py-1 hover:bg-surface-container-low rounded-lg px-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     title={initiative.completed ? 'Marcar como pendente' : 'Marcar como concluída'}
                   >
                     {togglingId === initiative.id ? (
-                      <span className="material-symbols-outlined animate-spin text-[20px] text-[#0f639d]">progress_activity</span>
+                      <span className="material-symbols-outlined animate-spin text-[20px] text-[#0f639d] mt-0.5">progress_activity</span>
                     ) : (
                       <span
-                        className={`material-symbols-outlined text-[20px] ${initiative.completed ? 'text-[#0f639d]' : 'text-on-surface-variant'}`}
+                        className={`material-symbols-outlined text-[20px] mt-0.5 ${initiative.completed ? 'text-[#0f639d]' : 'text-on-surface-variant'}`}
                         data-weight={initiative.completed ? 'fill' : undefined}
                       >
                         {initiative.completed ? 'check_circle' : 'radio_button_unchecked'}
                       </span>
                     )}
-                    <span className={`text-sm ${initiative.completed ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>
-                      {initiative.name}
+                    <span className="flex flex-col gap-1 min-w-0">
+                      <span className={`text-sm ${initiative.completed ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>
+                        {initiative.name}
+                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <StatusBadge status={initiative.status} />
+                        <PeriodLabel startDate={initiative.start_date} endDate={initiative.end_date} />
+                      </div>
+                      <BudgetLine planned={initiative.planned_value} realized={initiative.realized_value} />
                     </span>
                   </button>
-                  <div className="flex flex-col items-end gap-0.5 shrink-0">
-                    <StatusBadge status={initiative.status} />
-                    <PeriodLabel startDate={initiative.start_date} endDate={initiative.end_date} />
-                    <BudgetLine planned={initiative.planned_value} realized={initiative.realized_value} className="justify-end" />
-                  </div>
-                  <AttachmentPopover attachments={initiative.attachments} />
-                  <UsersBadge users={initiative.users} />
-                  <button
-                    onClick={() => onFollowUp('iniciativa', { id: initiative.id, name: initiative.name })}
-                    className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
-                    title="Follow-up"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">event_note</span>
-                  </button>
-                  {canEdit && (
+                  <div className="flex items-center gap-1 shrink-0 pt-1">
+                    <AttachmentPopover attachments={initiative.attachments} />
+                    <UsersBadge users={initiative.users} />
                     <button
-                      onClick={() => onForm('iniciativa', null, { id: initiative.id, name: initiative.name, status: initiative.status, start_date: initiative.start_date, end_date: initiative.end_date, planned_value: initiative.planned_value, realized_value: initiative.realized_value, users: initiative.users, attachments: initiative.attachments })}
+                      onClick={() => onFollowUp('iniciativa', { id: initiative.id, name: initiative.name })}
                       className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
-                      title="Editar Iniciativa"
+                      title="Follow-up"
                     >
-                      <span className="material-symbols-outlined text-[20px]">edit</span>
+                      <span className="material-symbols-outlined text-[20px]">event_note</span>
                     </button>
-                  )}
-                  {isAdmin && (
-                    <button
-                      onClick={() => onDelete('iniciativa', { id: initiative.id, name: initiative.name })}
-                      className="p-1 hover:bg-error-container rounded-lg text-on-surface-variant hover:text-error transition-colors"
-                      title="Excluir Iniciativa"
-                    >
-                      <span className="material-symbols-outlined text-[20px]">delete</span>
-                    </button>
-                  )}
+                    {canEdit && (
+                      <button
+                        onClick={() => onForm('iniciativa', null, { id: initiative.id, name: initiative.name, status: initiative.status, start_date: initiative.start_date, end_date: initiative.end_date, planned_value: initiative.planned_value, realized_value: initiative.realized_value, users: initiative.users, attachments: initiative.attachments })}
+                        className="p-1 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors"
+                        title="Editar Iniciativa"
+                      >
+                        <span className="material-symbols-outlined text-[20px]">edit</span>
+                      </button>
+                    )}
+                    {isAdmin && (
+                      <button
+                        onClick={() => onDelete('iniciativa', { id: initiative.id, name: initiative.name })}
+                        className="p-1 hover:bg-error-container rounded-lg text-on-surface-variant hover:text-error transition-colors"
+                        title="Excluir Iniciativa"
+                      >
+                        <span className="material-symbols-outlined text-[20px]">delete</span>
+                      </button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
